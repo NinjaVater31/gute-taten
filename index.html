@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gute Taten">
+<meta name="theme-color" content="#66bb6a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Meine guten Taten</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #e8f5e9, #fffde7, #fff3e0);
+    min-height: 100vh;
+    padding: 16px;
+    color: #333;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app { max-width: 500px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .header .title-group h1 {
+    font-size: 1.5rem;
+    color: #2e7d32;
+  }
+
+  .header .title-group .subtitle {
+    font-size: 0.85rem;
+    color: #888;
+  }
+
+  .icon-btn {
+    background: white;
+    border: none;
+    border-radius: 14px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.3rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    cursor: pointer;
+  }
+
+  /* Mascot box */
+  .mascot-box {
+    background: white;
+    border-radius: 20px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .mascot-box .mascot-emoji {
+    font-size: 2.6rem;
+    flex-shrink: 0;
+  }
+
+  .mascot-box .mascot-text {
+    font-size: 0.95rem;
+    line-height: 1.35;
+    color: #444;
+  }
+
+  /* Progress card */
+  .progress-card {
+    background: linear-gradient(135deg, #66bb6a, #43a047);
+    border-radius: 20px;
+    padding: 18px 20px;
+    color: white;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 15px rgba(67,160,71,0.3);
+  }
+
+  .progress-card .goal-label {
+    font-size: 0.9rem;
+    opacity: 0.95;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.35);
+    border-radius: 12px;
+    height: 18px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 12px;
+    background: #fff9c4;
+    transition: width 0.6s ease;
+  }
+
+  .progress-card .goal-count {
+    font-size: 0.85rem;
+    opacity: 0.95;
+  }
+
+  .reward-banner {
+    background: linear-gradient(135deg, #ffca28, #ffa726);
+    border-radius: 16px;
+    padding: 14px 16px;
+    color: #4e342e;
+    margin-bottom: 18px;
+    text-align: center;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(255,167,38,0.35);
+  }
+
+  /* Tasks */
+  .tasks-section h2 {
+    font-size: 1rem;
+    color: #2e7d32;
+    margin-bottom: 10px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: white;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+
+  .task-item:active { transform: scale(0.98); }
+
+  .task-item.done {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    border-color: #81c784;
+  }
+
+  .task-item .task-icon { font-size: 1.7rem; }
+  .task-item .task-label { flex: 1; font-size: 0.95rem; font-weight: 600; }
+  .task-item .task-check { font-size: 1.3rem; }
+
+  /* Weekly recap */
+  .recap-card {
+    background: white;
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-top: 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    text-align: center;
+    font-size: 0.9rem;
+    color: #555;
+  }
+
+  .recap-card b { color: #2e7d32; }
+
+  /* Modal overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9000;
+    padding: 20px;
+  }
+
+  .modal {
+    background: white;
+    border-radius: 22px;
+    padding: 26px 24px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+  }
+
+  .modal h2 {
+    color: #2e7d32;
+    font-size: 1.2rem;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .modal p { font-size: 0.9rem; color: #555; margin-bottom: 14px; text-align: center; }
+
+  .big-choice-btns { display: flex; flex-direction: column; gap: 10px; }
+
+  .big-choice-btn {
+    padding: 18px;
+    border-radius: 16px;
+    border: none;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .big-choice-btn.self { background: linear-gradient(135deg, #66bb6a, #43a047); color: white; }
+  .big-choice-btn.reminded { background: #eeeeee; color: #555; }
+
+  .modal input, .modal select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    font-size: 1rem;
+    margin-bottom: 10px;
+  }
+
+  .modal .btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .modal .btn.primary { background: linear-gradient(135deg, #66bb6a, #43a047); color: white; }
+  .modal .btn.secondary { background: #eeeeee; color: #555; }
+  .modal .btn.danger { background: #ffebee; color: #c62828; }
+
+  .close-x {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: #999;
+    cursor: pointer;
+  }
+
+  .modal { position: relative; }
+
+  /* Praise popup */
+  .praise-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: white;
+    border-radius: 24px;
+    padding: 28px 30px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    z-index: 10000;
+    animation: popup-in 0.5s ease forwards;
+    max-width: 90vw;
+  }
+
+  @keyframes popup-in {
+    0% { transform: translate(-50%, -50%) scale(0); }
+    70% { transform: translate(-50%, -50%) scale(1.08); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
+
+  .praise-popup .popup-emoji { font-size: 3rem; margin-bottom: 8px; }
+  .praise-popup .popup-title { font-size: 1.2rem; font-weight: 900; color: #2e7d32; margin-bottom: 6px; }
+  .praise-popup .popup-text { font-size: 0.95rem; color: #555; line-height: 1.4; }
+
+  /* Reward popup */
+  .reward-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(135deg, #fff9c4, #fff);
+    border-radius: 24px;
+    padding: 30px 34px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    z-index: 10001;
+    animation: popup-in 0.6s ease forwards;
+    border: 3px solid #ffca28;
+    max-width: 90vw;
+  }
+
+  .reward-popup .popup-icon { font-size: 3.4rem; }
+  .reward-popup .popup-title { font-size: 1.3rem; font-weight: 900; color: #ef6c00; margin: 10px 0; }
+  .reward-popup .popup-desc { font-size: 1rem; color: #555; margin-bottom: 16px; }
+  .reward-popup button {
+    background: linear-gradient(135deg, #ffa726, #fb8c00);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .confetti {
+    position: absolute;
+    top: -10px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confetti-fall 3s ease-out forwards;
+  }
+
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Parent area */
+  .parent-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .parent-tabs button {
+    flex: 1;
+    padding: 10px 4px;
+    border-radius: 12px;
+    border: none;
+    background: #f0f0f0;
+    color: #666;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .parent-tabs button.active {
+    background: linear-gradient(135deg, #66bb6a, #43a047);
+    color: white;
+  }
+
+  .list-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f7f7f7;
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+
+  .list-row .lr-main { flex: 1; font-size: 0.9rem; }
+  .list-row .lr-main .lr-sub { font-size: 0.75rem; color: #888; }
+  .list-row .lr-actions { display: flex; gap: 6px; }
+  .list-row .lr-actions button {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: #f7f7f7;
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-card .stat-value { font-size: 1.5rem; font-weight: 900; color: #2e7d32; }
+  .stat-card .stat-label { font-size: 0.72rem; color: #999; margin-top: 2px; }
+
+  .task-stat-row {
+    display: flex;
+    justify-content: space-between;
+    background: #f7f7f7;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<script>
+// ============ DATA ============
+const STORAGE_KEY = 'guteTatenApp';
+const MASCOT_EMOJI = '🦉';
+const MASCOT_NAME = 'Lumi';
+
+const DEFAULT_TASKS = [
+  { id: 'zaehne', label: 'Zähne geputzt', icon: '🦷' },
+  { id: 'aufraeumen', label: 'Zimmer aufgeräumt', icon: '🧸' },
+  { id: 'tisch', label: 'Tisch gedeckt oder abgeräumt', icon: '🍽️' },
+  { id: 'danke', label: 'Danke oder Bitte gesagt', icon: '🙏' },
+  { id: 'teilen', label: 'Etwas geteilt', icon: '🤝' },
+  { id: 'helfen', label: 'Jemandem geholfen', icon: '💛' },
+  { id: 'hausaufgaben', label: 'Hausaufgaben ohne Erinnerung', icon: '📚' },
+  { id: 'troesten', label: 'Jemanden getröstet', icon: '🤗' },
+];
+
+const DEFAULT_REWARD_GOALS = [
+  { id: 'g1', threshold: 5, description: 'Eine kleine Überraschung', reachedAt: null, claimed: false },
+  { id: 'g2', threshold: 12, description: 'Lieblingsessen wird gekocht', reachedAt: null, claimed: false },
+  { id: 'g3', threshold: 25, description: 'Ein schöner Ausflug', reachedAt: null, claimed: false },
+  { id: 'g4', threshold: 45, description: 'Ein besonderes Geschenk', reachedAt: null, claimed: false },
+];
+
+const PRAISE = {
+  zaehne: [
+    'Gesunde Zähne machen dich stark zum Beißen und Lachen! 😁',
+    'Wenn du deine Zähne putzt, bleiben sie dein Leben lang gesund.',
+  ],
+  aufraeumen: [
+    'Ein aufgeräumtes Zimmer macht den Kopf frei zum Spielen und Träumen!',
+    'Wenn du aufräumst, findest du deine Sachen viel schneller wieder.',
+  ],
+  tisch: [
+    'Danke, dass du der Familie geholfen hast! Zusammen geht alles leichter.',
+    'Das war eine große Hilfe für alle am Tisch!',
+  ],
+  danke: [
+    'Danke und Bitte zu sagen zeigt anderen, dass du sie wertschätzt.',
+    'Höflich zu sein macht andere Menschen glücklich – und dich auch!',
+  ],
+  teilen: [
+    'Das war lieb! Wenn du teilst, freuen sich andere Kinder mit dir.',
+    'Teilen macht doppelt Freude – für dich und für den anderen.',
+  ],
+  helfen: [
+    'Du hast jemandem einen richtig guten Tag geschenkt!',
+    'Anderen zu helfen fühlt sich gut an, oder? Das ist echte Stärke.',
+  ],
+  hausaufgaben: [
+    'Du hast ganz allein an deine Aufgaben gedacht – das ist Verantwortung!',
+    'Selbstständig lernen macht dich jeden Tag ein bisschen schlauer.',
+  ],
+  troesten: [
+    'Du hast jemanden getröstet – das braucht ein großes, liebes Herz.',
+    'Trost zu spenden ist eine der schönsten Sachen, die man tun kann.',
+  ],
+  generic: [
+    'Das war eine tolle Tat! Ich bin stolz auf dich.',
+    'So etwas macht die Welt jeden Tag ein bisschen besser.',
+  ],
+};
+
+const SELF_INITIATED_PRAISE = [
+  'WOW, du hast ganz alleine daran gedacht! Das nennt man eine Gewohnheit – du wirst richtig gut darin!',
+  'Niemand musste dich erinnern! Das zeigt, dass du das schon richtig gut kannst.',
+  'Das kam ganz aus dir selbst! Genau so wachsen große Gewohnheiten.',
+];
+
+function defaultData() {
+  return {
+    childName: '',
+    parentPin: null,
+    tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+    rewardGoals: JSON.parse(JSON.stringify(DEFAULT_REWARD_GOALS)),
+    log: [], // { taskId, date, selfInitiated }
+  };
+}
+
+let data = loadData();
+
+function loadData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) return JSON.parse(saved);
+  return defaultData();
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function uid() {
+  return Math.random().toString(36).slice(2, 9);
+}
+
+// ============ APP STATE ============
+let view = 'child'; // 'child' | 'parentGate' | 'parent'
+let parentTab = 'tasks'; // tasks | rewards | stats | settings
+let pendingTaskId = null;
+
+// ============ RENDER ROOT ============
+function render() {
+  const app = document.getElementById('app');
+  if (!data.childName) {
+    app.innerHTML = onboardingHTML();
+    return;
+  }
+  if (view === 'parentGate') {
+    app.innerHTML = parentGateHTML();
+    return;
+  }
+  if (view === 'parent') {
+    app.innerHTML = parentAreaHTML();
+    return;
+  }
+  app.innerHTML = childAreaHTML();
+}
+
+// ============ ONBOARDING ============
+function onboardingHTML() {
+  return `
+  <div class="mascot-box" style="flex-direction:column; text-align:center; gap:10px;">
+    <div class="mascot-emoji">${MASCOT_EMOJI}</div>
+    <div class="mascot-text">Hallo! Ich bin ${MASCOT_NAME} und begleite dich ab jetzt. Wie heißt du?</div>
+  </div>
+  <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+    <input type="text" id="onbName" placeholder="Name des Kindes" maxlength="20">
+    <button class="btn primary" onclick="submitOnboardingName()">Weiter</button>
+  </div>
+  `;
+}
+
+function submitOnboardingName() {
+  const val = document.getElementById('onbName').value.trim();
+  if (!val) return;
+  data.childName = val;
+  saveData();
+  view = 'parentGate';
+  parentGateMode = 'setup';
+  render();
+}
+
+// ============ PARENT GATE ============
+let parentGateMode = 'enter'; // 'enter' | 'setup'
+let parentGateError = '';
+
+function parentGateHTML() {
+  if (!data.parentPin || parentGateMode === 'setup') {
+    return `
+    <div class="mascot-box" style="flex-direction:column; text-align:center; gap:10px;">
+      <div class="mascot-emoji">🔐</div>
+      <div class="mascot-text">Fast fertig! Bitte lege eine 4-stellige PIN für den Eltern-Bereich fest, damit ${data.childName} dort nichts verändern kann.</div>
+    </div>
+    <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pinSetup" placeholder="Neue PIN (4 Ziffern)">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pinSetup2" placeholder="PIN wiederholen">
+      ${parentGateError ? `<p style="color:#c62828;">${parentGateError}</p>` : ''}
+      <button class="btn primary" onclick="submitPinSetup()">PIN speichern</button>
+      ${data.parentPin ? `<button class="btn secondary" onclick="cancelParentGate()">Abbrechen</button>` : ''}
+    </div>
+    `;
+  }
+  return `
+  <div class="mascot-box" style="flex-direction:column; text-align:center; gap:10px;">
+    <div class="mascot-emoji">🔐</div>
+    <div class="mascot-text">Eltern-Bereich – bitte PIN eingeben.</div>
+  </div>
+  <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+    <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pinEnter" placeholder="PIN">
+    ${parentGateError ? `<p style="color:#c62828;">${parentGateError}</p>` : ''}
+    <button class="btn primary" onclick="submitPinEnter()">Bestätigen</button>
+    <button class="btn secondary" onclick="cancelParentGate()">Zurück</button>
+  </div>
+  `;
+}
+
+function submitPinSetup() {
+  const p1 = document.getElementById('pinSetup').value.trim();
+  const p2 = document.getElementById('pinSetup2').value.trim();
+  if (!/^\d{4}$/.test(p1)) { parentGateError = 'Bitte genau 4 Ziffern eingeben.'; render(); return; }
+  if (p1 !== p2) { parentGateError = 'Die PINs stimmen nicht überein.'; render(); return; }
+  data.parentPin = p1;
+  saveData();
+  parentGateError = '';
+  parentGateMode = 'enter';
+  view = 'child';
+  render();
+}
+
+function submitPinEnter() {
+  const p = document.getElementById('pinEnter').value.trim();
+  if (p === data.parentPin) {
+    parentGateError = '';
+    view = 'parent';
+    parentTab = 'tasks';
+    render();
+  } else {
+    parentGateError = 'Falsche PIN, versuch es nochmal.';
+    render();
+  }
+}
+
+function cancelParentGate() {
+  parentGateError = '';
+  view = 'child';
+  render();
+}
+
+function openParentArea() {
+  parentGateMode = data.parentPin ? 'enter' : 'setup';
+  parentGateError = '';
+  view = 'parentGate';
+  render();
+}
+
+// ============ CHILD AREA ============
+function childAreaHTML() {
+  const today = getToday();
+  const doneToday = data.log.filter(l => l.date === today).map(l => l.taskId);
+
+  const tasksHTML = data.tasks.map(t => {
+    const done = doneToday.includes(t.id);
+    return `
+      <div class="task-item ${done ? 'done' : ''}" onclick="${done ? '' : `startTaskCompletion('${t.id}')`}">
+        <div class="task-icon">${t.icon}</div>
+        <div class="task-label">${t.label}</div>
+        <div class="task-check">${done ? '✅' : '⭕'}</div>
+      </div>
+    `;
+  }).join('');
+
+  const totalDone = data.log.length;
+  const nextGoal = data.rewardGoals.find(g => !g.reachedAt);
+  const readyGoal = data.rewardGoals.find(g => g.reachedAt && !g.claimed);
+
+  let progressHTML = '';
+  if (nextGoal) {
+    const pct = Math.min((totalDone / nextGoal.threshold) * 100, 100);
+    progressHTML = `
+      <div class="progress-card">
+        <div class="goal-label">Nächstes Ziel: ${nextGoal.description}</div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="goal-count">${totalDone} von ${nextGoal.threshold} guten Taten</div>
+      </div>
+    `;
+  } else {
+    progressHTML = `
+      <div class="progress-card">
+        <div class="goal-label">Du hast alle Ziele erreicht! 🎉 Frag deine Eltern nach einem neuen Ziel.</div>
+      </div>
+    `;
+  }
+
+  const rewardBanner = readyGoal
+    ? `<div class="reward-banner">🎉 Belohnung wartet auf dich: ${readyGoal.description}! Frag deine Eltern.</div>`
+    : '';
+
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+  const selfCountWeek = data.log.filter(l => l.selfInitiated && new Date(l.date) >= weekAgo).length;
+
+  return `
+  <div class="header">
+    <div class="title-group">
+      <h1>Hallo, ${data.childName}!</h1>
+      <div class="subtitle">Meine guten Taten</div>
+    </div>
+    <button class="icon-btn" onclick="openParentArea()" title="Eltern-Bereich">⚙️</button>
+  </div>
+
+  <div class="mascot-box">
+    <div class="mascot-emoji">${MASCOT_EMOJI}</div>
+    <div class="mascot-text">${mascotGreeting()}</div>
+  </div>
+
+  ${progressHTML}
+  ${rewardBanner}
+
+  <div class="tasks-section">
+    <h2>Heutige gute Taten</h2>
+    ${tasksHTML}
+  </div>
+
+  <div class="recap-card">
+    Diese Woche hast du <b>${selfCountWeek} Mal</b> ganz alleine an etwas Gutes gedacht! 🌟
+  </div>
+  `;
+}
+
+function mascotGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 11) return `Guten Morgen, ${data.childName}! Was für eine gute Tat schaffst du heute?`;
+  if (hour < 17) return `Schön, dass du da bist! Was hast du heute schon Gutes getan?`;
+  return `Guten Abend! Lass uns schauen, was du heute noch schaffen kannst.`;
+}
+
+function startTaskCompletion(taskId) {
+  pendingTaskId = taskId;
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'selfCheckOverlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h2>Super gemacht! 🎉</h2>
+      <p>Hast du selbst daran gedacht, oder hat dich jemand erinnert?</p>
+      <div class="big-choice-btns">
+        <button class="big-choice-btn self" onclick="finishTaskCompletion(true)">Ich hab's selbst gemacht! 🌟</button>
+        <button class="big-choice-btn reminded" onclick="finishTaskCompletion(false)">Ich wurde erinnert</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+function finishTaskCompletion(selfInitiated) {
+  document.getElementById('selfCheckOverlay').remove();
+  const taskId = pendingTaskId;
+  pendingTaskId = null;
+
+  const today = getToday();
+  data.log.push({ taskId, date: today, selfInitiated });
+  saveData();
+
+  showPraisePopup(taskId, selfInitiated);
+
+  if (selfInitiated) {
+    launchConfetti();
+  } else if (Math.random() < 0.25) {
+    launchConfetti();
+  }
+
+  render();
+
+  setTimeout(() => checkRewardGoals(), 2200);
+}
+
+function showPraisePopup(taskId, selfInitiated) {
+  const pool = selfInitiated
+    ? SELF_INITIATED_PRAISE
+    : (PRAISE[taskId] || PRAISE.generic);
+  const text = pool[Math.floor(Math.random() * pool.length)];
+
+  const popup = document.createElement('div');
+  popup.className = 'praise-popup';
+  popup.innerHTML = `
+    <div class="popup-emoji">${MASCOT_EMOJI}</div>
+    <div class="popup-title">${selfInitiated ? 'Ganz von allein!' : 'Gut gemacht!'}</div>
+    <div class="popup-text">${text}</div>
+  `;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 2400);
+}
+
+function checkRewardGoals() {
+  const totalDone = data.log.length;
+  let changed = false;
+  for (const g of data.rewardGoals) {
+    if (!g.reachedAt && totalDone >= g.threshold) {
+      g.reachedAt = getToday();
+      changed = true;
+      saveData();
+      showRewardPopup(g);
+      launchConfetti();
+      break;
+    }
+  }
+  if (changed) render();
+}
+
+function showRewardPopup(goal) {
+  const popup = document.createElement('div');
+  popup.className = 'reward-popup';
+  popup.innerHTML = `
+    <div class="popup-icon">🏆</div>
+    <div class="popup-title">Belohnung erreicht!</div>
+    <div class="popup-desc">${goal.description}</div>
+    <button onclick="this.parentElement.remove()">Juhu!</button>
+  `;
+  document.body.appendChild(popup);
+}
+
+function launchConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+
+  const colors = ['#66bb6a', '#ffca28', '#42a5f5', '#ff7043', '#ab47bc', '#26c6da'];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = Math.random() * 1.2 + 's';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.width = (6 + Math.random() * 8) + 'px';
+    c.style.height = (6 + Math.random() * 8) + 'px';
+    container.appendChild(c);
+  }
+  setTimeout(() => container.remove(), 4000);
+}
+
+// ============ PARENT AREA ============
+function parentAreaHTML() {
+  return `
+  <div class="header">
+    <div class="title-group">
+      <h1>Eltern-Bereich</h1>
+      <div class="subtitle">Aufgaben, Belohnungen & Statistik verwalten</div>
+    </div>
+    <button class="icon-btn" onclick="closeParentArea()" title="Schließen">✖️</button>
+  </div>
+
+  <div class="parent-tabs">
+    <button class="${parentTab==='tasks'?'active':''}" onclick="switchParentTab('tasks')">Aufgaben</button>
+    <button class="${parentTab==='rewards'?'active':''}" onclick="switchParentTab('rewards')">Belohnungen</button>
+    <button class="${parentTab==='stats'?'active':''}" onclick="switchParentTab('stats')">Statistik</button>
+    <button class="${parentTab==='settings'?'active':''}" onclick="switchParentTab('settings')">Einstellungen</button>
+  </div>
+
+  ${parentTab === 'tasks' ? parentTasksHTML() : ''}
+  ${parentTab === 'rewards' ? parentRewardsHTML() : ''}
+  ${parentTab === 'stats' ? parentStatsHTML() : ''}
+  ${parentTab === 'settings' ? parentSettingsHTML() : ''}
+  `;
+}
+
+function switchParentTab(tab) {
+  parentTab = tab;
+  render();
+}
+
+function closeParentArea() {
+  view = 'child';
+  render();
+}
+
+// --- Tasks tab ---
+function parentTasksHTML() {
+  const rows = data.tasks.map(t => `
+    <div class="list-row">
+      <div class="lr-main">${t.icon} ${t.label}</div>
+      <div class="lr-actions">
+        <button onclick="editTaskPrompt('${t.id}')">✏️</button>
+        <button onclick="deleteTask('${t.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+
+  const today = getToday();
+  const todayLog = data.log.filter(l => l.date === today);
+  const todayRows = todayLog.map((l, idx) => {
+    const t = data.tasks.find(t => t.id === l.taskId);
+    return `
+      <div class="list-row">
+        <div class="lr-main">${t ? t.icon + ' ' + t.label : l.taskId}
+          <div class="lr-sub">${l.selfInitiated ? 'von selbst' : 'erinnert'}</div>
+        </div>
+        <div class="lr-actions"><button onclick="undoLogEntry(${data.log.indexOf(l)})">↩️</button></div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.06); margin-bottom:16px;">
+      <h2 style="text-align:left;">Aufgabenliste</h2>
+      ${rows || '<p>Noch keine Aufgaben.</p>'}
+      <button class="btn primary" onclick="addTaskPrompt()">+ Neue Aufgabe</button>
+    </div>
+    <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+      <h2 style="text-align:left;">Heute erledigt</h2>
+      ${todayRows || '<p>Heute noch nichts erledigt.</p>'}
+    </div>
+  `;
+}
+
+function addTaskPrompt() {
+  const label = prompt('Name der Aufgabe (z.B. "Blumen gegossen"):');
+  if (!label) return;
+  const icon = prompt('Ein Emoji-Icon dafür (z.B. 🌱):', '⭐') || '⭐';
+  data.tasks.push({ id: uid(), label: label.trim(), icon: icon.trim() });
+  saveData();
+  render();
+}
+
+function editTaskPrompt(taskId) {
+  const t = data.tasks.find(t => t.id === taskId);
+  if (!t) return;
+  const label = prompt('Name der Aufgabe:', t.label);
+  if (!label) return;
+  const icon = prompt('Emoji-Icon:', t.icon) || t.icon;
+  t.label = label.trim();
+  t.icon = icon.trim();
+  saveData();
+  render();
+}
+
+function deleteTask(taskId) {
+  if (!confirm('Diese Aufgabe wirklich löschen?')) return;
+  data.tasks = data.tasks.filter(t => t.id !== taskId);
+  saveData();
+  render();
+}
+
+function undoLogEntry(index) {
+  if (!confirm('Diesen Eintrag rückgängig machen?')) return;
+  data.log.splice(index, 1);
+  saveData();
+  render();
+}
+
+// --- Rewards tab ---
+function parentRewardsHTML() {
+  const totalDone = data.log.length;
+  const rows = data.rewardGoals.map(g => `
+    <div class="list-row">
+      <div class="lr-main">
+        ${g.threshold} Taten – ${g.description}
+        <div class="lr-sub">${g.claimed ? 'eingelöst ✅' : g.reachedAt ? 'erreicht, wartet auf Einlösung 🎉' : `noch ${Math.max(g.threshold - totalDone, 0)} offen`}</div>
+      </div>
+      <div class="lr-actions">
+        ${g.reachedAt && !g.claimed ? `<button onclick="claimRewardGoal('${g.id}')">✅</button>` : ''}
+        <button onclick="editRewardPrompt('${g.id}')">✏️</button>
+        <button onclick="deleteRewardGoal('${g.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+      <h2 style="text-align:left;">Belohnungsziele</h2>
+      <p style="text-align:left;">Tipp: Lass die Schwellen mit der Zeit größer werden, damit reale Belohnungen seltener kommen – das Lob von ${MASCOT_NAME} bleibt dabei konstant.</p>
+      ${rows || '<p>Noch keine Ziele.</p>'}
+      <button class="btn primary" onclick="addRewardPrompt()">+ Neues Ziel</button>
+    </div>
+  `;
+}
+
+function addRewardPrompt() {
+  const thresholdStr = prompt('Ab wie vielen guten Taten insgesamt soll dieses Ziel erreicht sein?');
+  const threshold = parseInt(thresholdStr, 10);
+  if (!threshold || threshold <= 0) return;
+  const description = prompt('Was gibt es als Belohnung?');
+  if (!description) return;
+  data.rewardGoals.push({ id: uid(), threshold, description: description.trim(), reachedAt: null, claimed: false });
+  data.rewardGoals.sort((a, b) => a.threshold - b.threshold);
+  saveData();
+  render();
+}
+
+function editRewardPrompt(goalId) {
+  const g = data.rewardGoals.find(g => g.id === goalId);
+  if (!g) return;
+  const thresholdStr = prompt('Schwelle (Anzahl guter Taten):', g.threshold);
+  const threshold = parseInt(thresholdStr, 10);
+  if (!threshold || threshold <= 0) return;
+  const description = prompt('Belohnungstext:', g.description);
+  if (!description) return;
+  g.threshold = threshold;
+  g.description = description.trim();
+  data.rewardGoals.sort((a, b) => a.threshold - b.threshold);
+  saveData();
+  render();
+}
+
+function deleteRewardGoal(goalId) {
+  if (!confirm('Dieses Belohnungsziel wirklich löschen?')) return;
+  data.rewardGoals = data.rewardGoals.filter(g => g.id !== goalId);
+  saveData();
+  render();
+}
+
+function claimRewardGoal(goalId) {
+  const g = data.rewardGoals.find(g => g.id === goalId);
+  if (!g) return;
+  g.claimed = true;
+  saveData();
+  render();
+}
+
+// --- Stats tab ---
+function parentStatsHTML() {
+  const totalDone = data.log.length;
+  const totalSelf = data.log.filter(l => l.selfInitiated).length;
+  const pctSelf = totalDone ? Math.round((totalSelf / totalDone) * 100) : 0;
+
+  const perTask = data.tasks.map(t => {
+    const entries = data.log.filter(l => l.taskId === t.id);
+    const self = entries.filter(l => l.selfInitiated).length;
+    return `
+      <div class="task-stat-row">
+        <span>${t.icon} ${t.label}</span>
+        <span>${entries.length}x (${self}x von selbst)</span>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+      <h2 style="text-align:left;">Statistik</h2>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-value">${totalDone}</div><div class="stat-label">Gute Taten gesamt</div></div>
+        <div class="stat-card"><div class="stat-value">${totalSelf}</div><div class="stat-label">Davon von selbst</div></div>
+        <div class="stat-card"><div class="stat-value">${pctSelf}%</div><div class="stat-label">Selbstständigkeits-Quote</div></div>
+        <div class="stat-card"><div class="stat-value">${data.rewardGoals.filter(g=>g.reachedAt).length}</div><div class="stat-label">Ziele erreicht</div></div>
+      </div>
+      <h2 style="text-align:left; font-size:0.95rem;">Pro Aufgabe</h2>
+      ${perTask}
+    </div>
+  `;
+}
+
+// --- Settings tab ---
+function parentSettingsHTML() {
+  return `
+    <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.06); margin-bottom:16px;">
+      <h2 style="text-align:left;">Kind</h2>
+      <input type="text" id="settingsName" value="${data.childName}" maxlength="20">
+      <button class="btn primary" onclick="saveChildName()">Namen speichern</button>
+    </div>
+    <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.06); margin-bottom:16px;">
+      <h2 style="text-align:left;">PIN ändern</h2>
+      <input type="password" inputmode="numeric" maxlength="4" id="settingsPin" placeholder="Neue 4-stellige PIN">
+      <button class="btn primary" onclick="saveNewPin()">PIN ändern</button>
+    </div>
+    <div class="modal" style="position:static; box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+      <h2 style="text-align:left;">Daten zurücksetzen</h2>
+      <p>Löscht alle Fortschritte, Aufgaben und Belohnungsziele unwiderruflich.</p>
+      <button class="btn danger" onclick="resetAllData()">Alles zurücksetzen</button>
+    </div>
+  `;
+}
+
+function saveChildName() {
+  const val = document.getElementById('settingsName').value.trim();
+  if (!val) return;
+  data.childName = val;
+  saveData();
+  render();
+}
+
+function saveNewPin() {
+  const val = document.getElementById('settingsPin').value.trim();
+  if (!/^\d{4}$/.test(val)) { alert('Bitte genau 4 Ziffern eingeben.'); return; }
+  data.parentPin = val;
+  saveData();
+  alert('PIN geändert.');
+  render();
+}
+
+function resetAllData() {
+  if (!confirm('Wirklich ALLE Daten löschen? Das kann nicht rückgängig gemacht werden!')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  data = defaultData();
+  view = 'child';
+  render();
+}
+
+// ============ INIT ============
+render();
+</script>
+
+</body>
+</html>
